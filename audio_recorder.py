@@ -26,17 +26,29 @@ class AudioRecorder:
     def ensure_directory(self):
         """Crear directorio en el emulador si no existe"""
         try:
+            # Intenta con su (si Magisk está activo)
             cmd = f'adb shell su -c "mkdir -p {self.output_dir}"'
-            result = subprocess.run(cmd, shell=True, capture_output=True, text=True)
+            result = subprocess.run(cmd, shell=True, capture_output=True, text=True, timeout=3)
+            
             if result.returncode == 0:
                 print(f"[OK] Directorio {self.output_dir} listo")
                 return True
             else:
-                print(f"[ERROR] No se pudo crear directorio: {result.stderr}")
-                return False
+                # Si falla con su, intenta sin root (para directorios accesibles)
+                print(f"[INFO] Intentando sin root...")
+                cmd = f'adb shell mkdir -p {self.output_dir}'
+                result = subprocess.run(cmd, shell=True, capture_output=True, text=True, timeout=3)
+                
+                if result.returncode == 0:
+                    print(f"[OK] Directorio {self.output_dir} listo")
+                    return True
+                else:
+                    print(f"[ADVERTENCIA] No se pudo crear directorio: {result.stderr}")
+                    print(f"[INFO] Continuando igual... se creará al grabar")
+                    return True  # Retornar True para continuar
         except Exception as e:
-            print(f"[ERROR] Error al crear directorio: {e}")
-            return False
+            print(f"[ADVERTENCIA] Error al crear directorio: {e}")
+            return True  # Retornar True para continuar
     
     def start_recording(self, phone_number=None):
         """
