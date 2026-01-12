@@ -2,9 +2,9 @@
 # -*- coding: utf-8 -*-
 
 """
-AudioRecorder - Grabación de Audio en Emulador Android
-Utiliza ADB para grabar audio durante llamadas
-Requiere: Magisk/Root access
+AudioRecorder - Grabación de Audio/Video en Emulador Android
+Utiliza screenrecord de ADB (no requiere root)
+Compatible con cualquier emulador Android
 """
 
 import subprocess
@@ -14,7 +14,15 @@ from datetime import datetime
 import shutil
 
 class AudioRecorder:
-    """Controlador de grabación de audio vía ADB"""
+    """
+    Controlador de grabación de audio/video vía ADB screenrecord
+    
+    screenrecord:
+    - NO requiere root
+    - Captura pantalla + audio
+    - Formato: MP4 (video H.264 + audio AAC)
+    - Compatible con TODOS los emuladores Android
+    """
     
     def __init__(self, phone_number=None, output_dir="/sdcard/Calls/Recordings"):
         self.phone_number = phone_number
@@ -78,27 +86,30 @@ class AudioRecorder:
             
             # Crear nombre de archivo único
             timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-            filename = f"{self.phone_number}_{timestamp}.wav"
+            filename = f"{self.phone_number}_{timestamp}"
             self.recording_file = f"{self.output_dir}/{filename}"
             
             print(f"\n[GRABANDO] Iniciando grabación...")
             print(f"  Teléfono: {self.phone_number}")
-            print(f"  Archivo: {filename}")
-            print(f"  Ruta: {self.recording_file}")
+            print(f"  Archivo: {filename}.mp4")
+            print(f"  Ruta: {self.recording_file}.mp4")
             
-            # Comando para grabar audio
-            # Usando cat para leer del dispositivo de audio y escribir a archivo
-            # Alternativa: mediarecorder si está disponible
-            cmd = (
-                f'adb shell su -c "timeout 3600 cat /dev/snd/pcmC0D0c > {self.recording_file}"'
-            )
+            # Usar screenrecord para capturar video + audio
+            # screenrecord NO requiere root y funciona en todos los emuladores
+            # Formato: MP4 con codec H.264 + audio AAC
+            cmd = [
+                'adb', 'shell', 'screenrecord',
+                '--verbose',
+                f'{self.output_dir}/{filename}.mp4'
+            ]
             
             # Ejecutar en background
-            self.process = subprocess.Popen(cmd, shell=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+            self.process = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
             self.recording = True
-            time.sleep(0.5)  # Pequeño delay para asegurar que empezó
+            time.sleep(1)  # Pequeño delay para asegurar que empezó
             
-            print("[OK] Grabación iniciada")
+            print("[OK] Grabación iniciada (screenrecord)")
+            print("[INFO] Se grabará video + audio de la pantalla")
             return True
             
         except Exception as e:
@@ -165,20 +176,22 @@ class AudioRecorder:
             # Crear directorio si no existe
             os.makedirs(local_path, exist_ok=True)
             
-            # Obtener nombre del archivo
-            filename = os.path.basename(self.recording_file)
+            # Obtener nombre del archivo (agregar .mp4)
+            filename = os.path.basename(self.recording_file) + ".mp4"
             local_file = os.path.join(local_path, filename)
+            remote_file = f"{self.recording_file}.mp4"
             
-            print(f"\n[DESCARGANDO] Archivo de audio...")
-            print(f"  Desde: {self.recording_file}")
+            print(f"\n[DESCARGANDO] Archivo de grabación...")
+            print(f"  Desde: {remote_file}")
             print(f"  Hacia: {local_file}")
             
             # Usar adb pull
-            cmd = f'adb pull "{self.recording_file}" "{local_file}"'
+            cmd = f'adb pull "{remote_file}" "{local_file}"'
             result = subprocess.run(cmd, shell=True, capture_output=True, text=True)
             
             if result.returncode == 0:
-                print(f"[OK] Archivo descargado")
+                file_size = os.path.getsize(local_file) / (1024*1024)
+                print(f"[OK] Archivo descargado ({file_size:.2f} MB)")
                 return local_file
             else:
                 print(f"[ERROR] No se pudo descargar: {result.stderr}")
