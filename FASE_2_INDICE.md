@@ -132,7 +132,35 @@ Documentación............. 30 min
 Merge..................... 10 min
 ────────────────────────────────
 TOTAL..................... 2h 50 min
-```
+```# 1. Reiniciar emulador
+adb reboot
+
+# Espera ~30 segundos a que reinicie...
+# Verás que se apaga y enciende
+
+# 2. Cuando vuelva a encender, verifica:
+adb shell su -c "whoami"
+# Debe devolver: root# Apagar completamente y encender de nuevo
+adb shell reboot -p
+
+# Espera 20 segundos
+# Luego enciende manualmente el emulador desde Android Studio# Apagar completamente y encender de nuevo
+adb shell reboot -p
+
+# Espera 20 segundos
+# Luego enciende manualmente el emulador desde Android Studio# Apagar completamente y encender de nuevo
+adb shell reboot -p
+
+# Espera 20 segundos
+# Luego enciende manualmente el emulador desde Android S# Apagar completamente y encender de nuevo
+adb shell reboot -p
+
+# Espera 20 segundos
+# Luego enciende manualmente el emulador desde Android Studio# Apagar completamente y encender de nuevo
+adb shell reboot -p
+
+# Espera 20 segundos
+# Luego enciende manualmente el emulador desde Android Studio
 
 ## 📋 CHECKLIST ANTES DE EMPEZAR
 
