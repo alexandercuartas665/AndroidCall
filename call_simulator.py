@@ -11,6 +11,7 @@ import time
 import sys
 import subprocess
 import os
+from audio_recorder import AudioRecorder
 
 class EmulatorController:
     def __init__(self, host='localhost', port=5554):
@@ -163,6 +164,7 @@ def main():
     # Variable para almacenar número actual
     current_phone = None
     call_type = None  # "incoming" o "outgoing"
+    audio_recorder = None  # Controlador de audio
     
     # Menu interactivo
     while True:
@@ -174,10 +176,11 @@ def main():
         print("3. Colgar llamada")
         print("4. Simular LLAMADA SALIENTE")
         print("5. Listar llamadas activas")
-        print("6. Salir")
+        print("6. Descargar grabaciones")
+        print("7. Salir")
         print("=" * 50)
         
-        choice = input("\nSelecciona una opcion (1-6): ").strip()
+        choice = input("\nSelecciona una opcion (1-7): ").strip()
         
         if choice == "1":
             phone = input("Ingresa numero de telefono (ej: 5551234567): ").strip()
@@ -185,6 +188,9 @@ def main():
                 controller.simulate_incoming_call(phone)
                 current_phone = phone
                 call_type = "incoming"
+                # Iniciar grabación automática
+                audio_recorder = AudioRecorder(phone_number=phone)
+                audio_recorder.start_recording()
             else:
                 print("[ERROR] Numero invalido")
         
@@ -198,6 +204,9 @@ def main():
             if current_phone:
                 is_outgoing = (call_type == "outgoing")
                 controller.hangup_call(current_phone, is_outgoing=is_outgoing)
+                # Detener grabación
+                if audio_recorder:
+                    audio_recorder.stop_recording()
                 current_phone = None
                 call_type = None
             else:
@@ -209,6 +218,9 @@ def main():
                 controller.outgoing_call(phone)
                 current_phone = phone
                 call_type = "outgoing"
+                # Iniciar grabación automática
+                audio_recorder = AudioRecorder(phone_number=phone)
+                audio_recorder.start_recording()
             else:
                 print("[ERROR] Numero invalido")
         
@@ -216,6 +228,15 @@ def main():
             controller.list_calls()
         
         elif choice == "6":
+            if audio_recorder:
+                audio_recorder.list_recordings()
+                download = input("\n¿Descargar grabaciones? (s/n): ").strip().lower()
+                if download == 's':
+                    audio_recorder.pull_recording()
+            else:
+                print("[ADVERTENCIA] No hay grabaciones aún")
+        
+        elif choice == "7":
             print("\n[INFO] Saliendo...")
             controller.disconnect()
             break
