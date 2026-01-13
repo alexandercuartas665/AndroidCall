@@ -14,6 +14,9 @@ import subprocess
 import time
 import os
 
+# Agregar ruta de Fase1 al path
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'Fase1-Simulador'))
+
 def run_test(name, test_func):
     """Ejecutar test y mostrar resultado"""
     print(f"\n[TEST] {name}")

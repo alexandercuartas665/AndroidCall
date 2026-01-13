@@ -10,6 +10,9 @@ import time
 import sys
 import os
 
+# Agregar ruta de Fase1 al path
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'Fase1-Simulador'))
+
 def main():
     print("=" * 70)
     print("TEST MANUAL FASE 2: GRABACIÓN DE LLAMADA COMPLETA")

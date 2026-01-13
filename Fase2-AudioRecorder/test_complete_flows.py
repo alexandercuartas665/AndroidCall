@@ -8,6 +8,9 @@ import subprocess
 import sys
 import os
 
+# Ruta a call_simulator en Fase1
+CALL_SIMULATOR = os.path.join(os.path.dirname(__file__), '..', 'Fase1-Simulador', 'call_simulator.py')
+
 def run_test(name, inputs, expected_keywords):
     """Run a test and check for expected keywords in output"""
     print(f"\n{'='*60}")
@@ -16,7 +19,7 @@ def run_test(name, inputs, expected_keywords):
     
     try:
         proc = subprocess.Popen(
-            [sys.executable, 'call_simulator.py'],
+            [sys.executable, CALL_SIMULATOR],
             stdin=subprocess.PIPE,
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,

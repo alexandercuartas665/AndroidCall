@@ -14,7 +14,13 @@ import time
 class AndroiCallMainMenu:
     def __init__(self):
         self.project_root = r'c:\Desarrollo\AndroiCall'
+        self.fase1_dir = os.path.join(self.project_root, 'Fase1-Simulador')
+        self.fase2_dir = os.path.join(self.project_root, 'Fase2-AudioRecorder')
         self.audio_dir = os.path.join(self.project_root, 'audio')
+        
+        # Agregar rutas al path
+        sys.path.insert(0, self.fase1_dir)
+        sys.path.insert(0, self.fase2_dir)
         
     def clear_screen(self):
         """Limpiar pantalla"""
@@ -72,7 +78,7 @@ class AndroiCallMainMenu:
         print("\n🎙️  SIMULADOR DE LLAMADAS")
         print("=" * 50)
         try:
-            subprocess.run([sys.executable, os.path.join(self.project_root, 'call_simulator.py')])
+            subprocess.run([sys.executable, os.path.join(self.fase1_dir, 'call_simulator.py')])
         except Exception as e:
             print(f"Error: {e}")
         input("\nPresiona Enter para volver al menú...")
@@ -82,7 +88,7 @@ class AndroiCallMainMenu:
         print("\n🎵 GESTOR DE AUDIO")
         print("=" * 50)
         try:
-            subprocess.run([sys.executable, os.path.join(self.project_root, 'audio_manager.py')])
+            subprocess.run([sys.executable, os.path.join(self.fase2_dir, 'audio_manager.py')])
         except Exception as e:
             print(f"Error: {e}")
         input("\nPresiona Enter para volver al menú...")

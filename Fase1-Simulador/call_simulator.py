@@ -11,6 +11,10 @@ import time
 import sys
 import subprocess
 import os
+
+# Agregar ruta de Fase2 para importar audio_recorder
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'Fase2-AudioRecorder'))
+
 from audio_recorder import AudioRecorder
 
 class EmulatorController:
@@ -180,19 +184,29 @@ def main():
         print("7. Salir")
         print("=" * 50)
         
-        choice = input("\nSelecciona una opcion (1-7): ").strip()
+        try:
+            choice = input("\nSelecciona una opcion (1-7): ").strip()
+        except EOFError:
+            print("\n[INFO] Saliendo...")
+            controller.disconnect()
+            break
         
         if choice == "1":
-            phone = input("Ingresa numero de telefono (ej: 5551234567): ").strip()
-            if phone:
-                controller.simulate_incoming_call(phone)
-                current_phone = phone
-                call_type = "incoming"
-                # Iniciar grabación automática
-                audio_recorder = AudioRecorder(phone_number=phone)
-                audio_recorder.start_recording()
-            else:
-                print("[ERROR] Numero invalido")
+            try:
+                phone = input("Ingresa numero de telefono (ej: 5551234567): ").strip()
+                if phone:
+                    controller.simulate_incoming_call(phone)
+                    current_phone = phone
+                    call_type = "incoming"
+                    # Iniciar grabación automática
+                    audio_recorder = AudioRecorder(phone_number=phone)
+                    audio_recorder.start_recording()
+                else:
+                    print("[ERROR] Numero invalido")
+            except EOFError:
+                print("\n[INFO] Saliendo...")
+                controller.disconnect()
+                break
         
         elif choice == "2":
             if current_phone:
@@ -213,16 +227,21 @@ def main():
                 print("[ERROR] Primero simula una llamada")
         
         elif choice == "4":
-            phone = input("Ingresa numero para llamada saliente (ej: 5551234567): ").strip()
-            if phone:
-                controller.outgoing_call(phone)
-                current_phone = phone
-                call_type = "outgoing"
-                # Iniciar grabación automática
-                audio_recorder = AudioRecorder(phone_number=phone)
-                audio_recorder.start_recording()
-            else:
-                print("[ERROR] Numero invalido")
+            try:
+                phone = input("Ingresa numero para llamada saliente (ej: 5551234567): ").strip()
+                if phone:
+                    controller.outgoing_call(phone)
+                    current_phone = phone
+                    call_type = "outgoing"
+                    # Iniciar grabación automática
+                    audio_recorder = AudioRecorder(phone_number=phone)
+                    audio_recorder.start_recording()
+                else:
+                    print("[ERROR] Numero invalido")
+            except EOFError:
+                print("\n[INFO] Saliendo...")
+                controller.disconnect()
+                break
         
         elif choice == "5":
             controller.list_calls()
@@ -230,9 +249,13 @@ def main():
         elif choice == "6":
             if audio_recorder:
                 audio_recorder.list_recordings()
-                download = input("\n¿Descargar grabaciones? (s/n): ").strip().lower()
-                if download == 's':
-                    audio_recorder.pull_recording()
+                try:
+                    download = input("\n¿Descargar grabaciones? (s/n): ").strip().lower()
+                    if download == 's':
+                        audio_recorder.pull_recording()
+                except EOFError:
+                    # Si no hay entrada (test), no descargar
+                    pass
             else:
                 print("[ADVERTENCIA] No hay grabaciones aún")
         
